@@ -1,0 +1,57 @@
+helm related commands:
+
+Deploy basic app:
+1) go to parent directory of my-app
+2) kubectl apply -f ./my-app
+3) run this command on local terminal
+	kubectl port-forward service/mywebapp 8080:80
+4) delete basic app
+	kubectl delete deployment.apps/mydeployment
+	kubectl delete service/mywebapp
+	kubectl delete configmap/myconfigmapv1.0
+
+#source for helm demo: https://github.com/devopsjourney1/helm-webapp/tree/main/solution/webapp1
+#video: https://www.youtube.com/watch?v=jUYNS90nq8U
+#creating helm chart
+	helm create webapp
+#get into webapp folder
+	cd webapp
+#remove all content of webapp
+	rm -r *
+#move to parent directory
+	cd ..
+#copy files from solution folder to webapp
+	cp -r ./original/* ./webapp/
+		
+#install from local created chart: go to parent directory of chart
+	helm install webapp-release webapp/
+#run a command in local windows terminal for verifying in browser with port-forward
+	kubectl --namespace default port-forward service/mywebapp 8080:80
+#run a command to copy helm templated files form templates-helm to templates folder of webapp
+	cp ./templates-helm/* ./webapp/templates
+#run a command for upgrading webapp-release
+	helm upgrade webapp-release webapp/ --values webapp/values.yaml
+#run a command in local windows terminal for verifying in browser with port-forward
+	kubectl --namespace default port-forward service/myhelmapp 8080:80
+
+	
+
+#create namespaces dev and prod
+	kubectl create namespace dev
+	kubectl create namespace prod
+
+#Install dev version
+	helm install webapp-release-dev webapp/ --values webapp/values.yaml -f webapp/values-dev.yaml
+#run a command in local windows terminal for verifying in browser with port-forward
+	kubectl --namespace prod port-forward service/myhelmapp 8080:80 -n dev
+#Install prod version
+	helm install webapp-release-prod webapp/ --values webapp/values.yaml -f webapp/values-prod.yaml
+#run a command in local windows terminal for verifying in browser with port-forward
+	kubectl --namespace prod port-forward service/myhelmapp 8080:80 -n prod
+#delete all resources
+	helm uninstall webapp-release-prod
+	helm uninstall webapp-release-dev
+	helm uninstall webapp-release
+
+
+
